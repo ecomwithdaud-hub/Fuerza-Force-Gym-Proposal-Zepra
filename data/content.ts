@@ -6,6 +6,17 @@ export const content = {
     sub: "Website, gym systems, AI automation and marketing for Fuerza Force, ready before opening day.",
     demoUrl: "https://fuerza-force-peach.vercel.app/",
   },
+  whoWeAre: {
+    intro: "A technology and growth team connecting websites, operations, AI and marketing into one practical launch system.",
+    url: "https://gozepra.tech/",
+    linkLabel: "Visit gozepra.tech",
+    capabilities: ["Software", "AI", "Automation", "Development", "Marketing"],
+  },
+  proposalDownload: {
+    href: "/Fuerza_Force_Proposal_Zepra_Tech.pdf",
+    filename: "Fuerza_Force_Proposal_Zepra_Tech.pdf",
+    label: "Download proposal PDF",
+  },
   trust: [
     "One team for everything",
     "You own your domain, hosting, data and accounts",

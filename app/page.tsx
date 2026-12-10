@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { MotionConfig, motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import { content } from "@/data/content";
 
 const reveal = {
@@ -28,10 +28,37 @@ function SectionHeading({ eyebrow, title, light = false }: { eyebrow: string; ti
 
 export default function Home() {
   const wa = "https://wa.me/923204154156";
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scrollProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
+  const heroParallax = useTransform(scrollYProgress, [0, 0.22], [0, 72]);
+  const repeatedCapabilities = [...content.whoWeAre.capabilities, ...content.whoWeAre.capabilities];
 
   return (
-    <main className="overflow-hidden pb-24 md:pb-0">
+    <MotionConfig reducedMotion="user">
+      <>
+        {!reduceMotion && (
+          <motion.div
+            aria-hidden="true"
+            className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-blood"
+            style={{ scaleX: scrollProgress }}
+          />
+        )}
+        <main className="overflow-hidden pb-24 md:pb-0">
       <section className="grain relative bg-charcoal text-white">
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-36 -top-32 h-[440px] w-[440px] rounded-full bg-blood/15 blur-[120px]"
+          style={{ y: reduceMotion ? 0 : heroParallax }}
+          animate={reduceMotion ? undefined : { x: [0, -26, 0], scale: [1, 1.08, 1] }}
+          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-48 left-[-10rem] h-[380px] w-[380px] rounded-full bg-[#314b58]/30 blur-[110px]"
+          animate={reduceMotion ? undefined : { x: [0, 34, 0], y: [0, -20, 0] }}
+          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+        />
         <div className="mx-auto max-w-[1180px] px-5 pb-16 pt-5 sm:pt-6 md:px-8 md:pb-24 md:pt-8">
           <nav className="flex items-center justify-between" aria-label="Main navigation">
             <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white px-3 py-2 shadow-lg">
@@ -102,8 +129,18 @@ export default function Home() {
           <div className="grid gap-10 lg:grid-cols-[0.55fr_1.45fr]">
             <motion.div {...reveal}>
               <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-blood">Who we are</p>
-              <h2 className="font-poppins text-3xl font-bold text-maroon md:text-5xl">Zepra Tech</h2>
-              <p className="mt-5 max-w-md leading-7 text-muted">A technology and growth team connecting websites, operations, AI and marketing into one practical launch system.</p>
+              <h2 className="font-poppins text-3xl font-bold text-maroon md:text-5xl">
+                <a href={content.whoWeAre.url} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-2 transition hover:text-blood">
+                  Zepra Tech
+                  <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1">
+                    <path d="M5 15 15 5M6 5h9v9" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+                  </svg>
+                </a>
+              </h2>
+              <p className="mt-5 max-w-md leading-7 text-muted">{content.whoWeAre.intro}</p>
+              <a href={content.whoWeAre.url} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-blood underline decoration-blood/30 underline-offset-4 transition hover:decoration-blood">
+                {content.whoWeAre.linkLabel}<span aria-hidden="true">↗</span>
+              </a>
             </motion.div>
             <div className="grid gap-px overflow-hidden rounded-xl border border-charcoal/10 bg-charcoal/10 sm:grid-cols-3">
               {content.trust.map((item, i) => (
@@ -113,6 +150,28 @@ export default function Home() {
                 </motion.div>
               ))}
             </div>
+          </div>
+          <div className="mt-12 overflow-hidden border-y border-charcoal/10 py-5" aria-label="Zepra Tech capabilities">
+            {reduceMotion ? (
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 md:gap-x-8" role="list">
+                {content.whoWeAre.capabilities.map((service) => (
+                  <span key={service} role="listitem" className="font-poppins text-lg font-semibold text-charcoal/75 drop-shadow-[0_4px_8px_rgba(94,11,15,0.14)] md:text-2xl">{service}</span>
+                ))}
+              </div>
+            ) : (
+              <motion.div
+                className="flex w-max items-center gap-7 md:gap-10"
+                animate={{ x: ["0%", "-50%"] }}
+                transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+                role="list"
+              >
+                {repeatedCapabilities.map((service, i) => (
+                  <span key={`${service}-${i}`} role="listitem" aria-hidden={i >= content.whoWeAre.capabilities.length} className="flex items-center gap-7 font-poppins text-lg font-semibold text-charcoal/75 drop-shadow-[0_4px_8px_rgba(94,11,15,0.14)] md:gap-10 md:text-2xl">
+                    {service}<span aria-hidden="true" className="text-sm font-normal text-blood/45">|</span>
+                  </span>
+                ))}
+              </motion.div>
+            )}
           </div>
         </div>
       </section>
@@ -130,7 +189,7 @@ export default function Home() {
           <SectionHeading eyebrow="The opportunity" title="Build now. Open with momentum." />
           <div className="grid gap-5 md:grid-cols-3">
             {content.opportunity.map((card, i) => (
-              <motion.article {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }} key={`${card.title}-${i}`} className="rounded-xl border border-charcoal/10 bg-white p-7 md:p-8">
+              <motion.article {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }} whileHover={reduceMotion ? undefined : { y: -5, boxShadow: "0 18px 42px rgba(32, 42, 48, 0.12)" }} key={`${card.title}-${i}`} className="rounded-xl border border-charcoal/10 bg-white p-7 md:p-8">
                 <div className="mb-12 font-poppins text-5xl font-bold text-sand">0{i + 1}</div>
                 <h3 className="font-poppins text-xl font-bold text-maroon">{card.title}</h3>
                 <p className="mt-3 leading-7 text-muted">{card.text}</p>
@@ -177,7 +236,7 @@ export default function Home() {
           <SectionHeading eyebrow="Scope of work" title="What we'll build for you." />
           <div className="grid gap-5 lg:grid-cols-6">
             {content.build.map((item, i) => (
-              <motion.article {...reveal} key={`${item.title}-${i}`} className={`rounded-xl border border-charcoal/10 p-7 md:p-8 ${i < 2 ? "lg:col-span-3" : i === 4 ? "lg:col-span-2" : "lg:col-span-2"}`}>
+              <motion.article {...reveal} whileHover={reduceMotion ? undefined : { y: -5, boxShadow: "0 18px 42px rgba(32, 42, 48, 0.12)" }} key={`${item.title}-${i}`} className={`rounded-xl border border-charcoal/10 p-7 md:p-8 ${i < 2 ? "lg:col-span-3" : i === 4 ? "lg:col-span-2" : "lg:col-span-2"}`}>
                 <p className="mb-10 text-xs font-bold uppercase tracking-[0.16em] text-blood">{item.tag}</p>
                 <h3 className="font-poppins text-xl font-bold text-charcoal">{item.title}</h3>
                 <p className="mt-4 leading-7 text-muted">{item.text}</p>
@@ -209,7 +268,24 @@ export default function Home() {
 
       <section className="bg-warm py-16 md:py-24">
         <div className="mx-auto max-w-[1180px] px-5 md:px-8">
-          <SectionHeading eyebrow="Investment" title="Clear scope. Clear payment." />
+          <div className="mb-10 flex flex-col gap-5 md:mb-14 md:flex-row md:items-end md:justify-between">
+            <div>
+              <motion.p {...reveal} className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-blood">Investment</motion.p>
+              <motion.h2 {...reveal} className="max-w-4xl font-poppins text-3xl font-bold leading-tight text-maroon md:text-5xl">Clear scope. Clear payment.</motion.h2>
+            </div>
+            <motion.a
+              {...reveal}
+              href={content.proposalDownload.href}
+              download={content.proposalDownload.filename}
+              whileHover={reduceMotion ? undefined : { y: -2, boxShadow: "0 12px 28px rgba(94, 11, 15, 0.14)" }}
+              className="inline-flex min-h-[50px] w-fit items-center justify-center gap-2 rounded-md border border-maroon/15 bg-white px-5 py-3 text-sm font-bold text-maroon shadow-sm transition-colors hover:border-blood/40 hover:text-blood"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5">
+                <path d="M10 2.5v9m0 0 3.5-3.5M10 11.5 6.5 8M3.5 13v3.5h13V13" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />
+              </svg>
+              {content.proposalDownload.label}
+            </motion.a>
+          </div>
           <div className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
             <motion.div {...reveal} className="overflow-hidden rounded-xl bg-white shadow-sm">
               <div className="grid grid-cols-[1fr_auto] bg-maroon px-5 py-4 text-sm font-bold text-white md:px-7">
@@ -315,6 +391,8 @@ export default function Home() {
       <a href={wa} target="_blank" rel="noreferrer" className="fixed bottom-4 left-4 right-4 z-50 flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-blood px-5 py-3 font-poppins text-sm font-bold text-white shadow-2xl md:hidden">
         <WhatsAppIcon /> Book a Meeting
       </a>
-    </main>
+        </main>
+      </>
+    </MotionConfig>
   );
 }
